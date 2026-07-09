@@ -12,7 +12,7 @@ function Controller:new(settings)
     instance.current_state = State:new()
     instance.desired_state = State:new()
     instance.settings = settings
-    instance.last_time = nil  
+    instance.last_time = nil
     instance.pids = {}
 
     return instance
@@ -29,17 +29,19 @@ end
 function Controller:getCorrections(delta_time)
     local corrections = {}
 
-    for k, desired_state_value in pairs(self.desired_state:get()) do
-        local actionSettings = self.settings:getSetting(k)
+    for action_key, desired_state_value in pairs(self.desired_state:get()) do
+        local actionSettings = self.settings:getActionSetting(action_key)
 
-        local calculateError = actionSettings.calculateError
-        local current_state_value = self.current_state:get()[k]
+        if actionSettings then
+            local calculateError = actionSettings.calculateError
+            local current_state_value = self.current_state:get()[action_key]
 
-        local pid = actionSettings.pid
-        local current_error = calculateError and calculateError(desired_state_value, current_state_value)
-                                or (desired_state_value - current_state_value)
+            local pid = actionSettings.pid
+            local current_error = calculateError and calculateError(desired_state_value, current_state_value)
+                                    or (desired_state_value - current_state_value)
 
-        corrections[k] = pid:step(current_error, delta_time)
+            corrections[action_key] = pid:step(current_error, delta_time)
+        end
     end
 
     return corrections
