@@ -21,9 +21,15 @@ local function parseProfile(profile_to_parse)
 
     -- Parse actions
     for k, action_settings in pairs(profile_to_parse.actions) do
-        ret.actions[k] = { pid = PID.new(action_settings.pid_target or 0,
-            action_settings.pid[1], action_settings.pid[2], action_settings.pid[3]
-        )}
+        local new_pid = PID.new(action_settings.pid_target or 0,
+            action_settings.pid[1], action_settings.pid[2], action_settings.pid[3])
+
+        new_pid:limitIntegral(-action_settings.pid.i_limit, action_settings.pid.i_limit)
+
+        ret.actions[k] = {
+            pid = new_pid,
+            pwm = action_settings.pwm
+        }
     end
 
     return ret

@@ -6,12 +6,12 @@ local State = require(path_prefix .. "avionics.state")
 local Controller = {}
 Controller.__index = Controller
 
-function Controller:new(settings)
+function Controller:new(profile)
     local instance = setmetatable({}, self)
 
     instance.current_state = State:new()
     instance.desired_state = State:new()
-    instance.settings = settings
+    instance.profile = profile
     instance.last_time = nil
     instance.pids = {}
 
@@ -30,7 +30,7 @@ function Controller:getCorrections(delta_time)
     local corrections = {}
 
     for action_key, desired_state_value in pairs(self.desired_state:get()) do
-        local actionSettings = self.settings:getActionSetting(action_key)
+        local actionSettings = self.profile:getActionSetting(action_key)
 
         if actionSettings then
             local calculateError = actionSettings.calculateError
@@ -54,7 +54,7 @@ function Controller:tick(fn)
     
     local corrections = self:getCorrections(delta_time)
 
-    fn(delta_time, corrections)
+    fn(delta_time, corrections, self.profile)
 end
 
 return Controller
